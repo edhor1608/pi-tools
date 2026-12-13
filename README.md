@@ -1,6 +1,17 @@
 # pi-tools
 
-`pi-tools` is a focused Pi package with twelve independent extensions:
+What happens if you stop a coding agent after it has already handed part of the task to another agent?
+
+I built these extensions for [Pi](https://github.com/earendil-works/pi) to keep track of that work. Open `/subagents` to see the tree, inspect a transcript or stop a branch. A separate review loop remembers which changes still need review, fixes or verification when you reopen the session.
+
+- [Follow a task through the agent tree](https://github.com/edhor1608/pi-tools/pull/21). The parent can delegate to Pi or Claude Code. When a Claude orchestrator delegates again via MCP, results go back to the agent that asked for them.
+- [Read the review loop](extensions/review-loop/fsm.ts). The transition function decides what to do next. [The extension](extensions/review-loop/index.ts) runs the work and restores the session.
+
+## Before you install
+
+Agents run with your host permissions. The package includes personal automation. In particular, `memories-sync` automatically commits changes under `~/memories/memory/`. Use an isolated environment to try it out and disable extensions you don't want in `pi config`.
+
+## Extensions
 
 - `external-session-import` imports local Claude Code and Codex transcripts into new native Pi sessions
 - `subagents` runs background Pi and Claude Code agents with strict model routing
@@ -19,10 +30,10 @@ The package is developed and validated against Pi `0.82.1`. See [docs/pi-version
 
 ## Install
 
-Install Pi first if needed:
+Use Node.js 26 or newer. To reproduce the tested setup, pin Pi to the version the package declares:
 
 ```bash
-npm install -g @earendil-works/pi-coding-agent
+npm install -g @earendil-works/pi-coding-agent@0.82.1
 ```
 
 Install this package:
@@ -38,6 +49,12 @@ pi install /absolute/path/to/pi-tools
 ```
 
 The twelve extensions are exposed separately and can be enabled or disabled through `pi config`.
+
+## Try a review
+
+Reviews use a different model family from the one doing the work. For a non-Claude model in Pi, install and sign in to Claude Code locally. When Claude does the work, configure access to the [default Pi reviewer](extensions/review-loop/review-contract.ts) or set `nonClaudeReviewerModel` in `.pi/review-loop.json` to an available non-Claude model.
+
+In a disposable Git checkout, start Pi and check `/review-loop status`. Use `/review-loop on`, then ask for a small change with a failing test that reproduces the bug first. Once the agent finishes, check the status again. Open `/subagents` for the reviewer's transcript. Use `/review-loop off` to disable automatic reviews.
 
 ## External Session Import
 
